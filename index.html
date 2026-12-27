@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>የብድር አቅም ካልኩሌተር</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#eef2f3;color:#14262b}
+header{background:#0f4c5c;color:#fff;padding:16px;font-size:19px}
+main{padding:12px;max-width:540px;margin:auto}
+section{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0}
+label{display:block;font-size:13px;margin-top:8px}
+input,select{width:100%;padding:9px;font-size:16px;box-sizing:border-box}
+.r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee;font-size:14px}
+.v{padding:10px;border-radius:8px;margin-top:8px}
+.g{background:#dcfce7;color:#166534}.y{background:#fef9c3;color:#854d0e}.d{background:#fee2e2;color:#991b1b}
+</style></head><body>
+<header>የሠራተኞች የብድር አቅም ካልኩሌተር</header>
+<main>
+<section><h2>ገቢ</h2>
+<label>ጠቅላላ ደመወዝ<input id="g" type="number" value="43815"></label>
+<label>የትዳር ሁኔታ<select id="m"><option value="s">ነጠላ</option><option value="m">ባለትዳር</option></select></label>
+<label id="sw">የትዳር ጓደኛ ደመወዝ<input id="sp" type="number" value="0"></label></section>
+<section><h2>አሁን የሚከፍሉት በወር</h2>
+<label>ፐርሰናል ሎን<input id="pl" type="number" value="0"></label>
+<label>ኢመርጀንሲ ሎን<input id="em" type="number" value="0"></label></section>
+<section id="cap"></section>
+<section><h2>መግዛት የሚፈልጉት</h2>
+<label>ዓይነት<select id="t"><option value="300">ቤት (25 ዓመት)</option><option value="144">መኪና (12 ዓመት)</option><option value="120">መኪና (10 ዓመት)</option></select></label>
+<label>ዋጋ<input id="p" type="number" value="0"></label>
+<div id="hb"><label>የሚጠበቅ ወርሃዊ ኪራይ<input id="rent" type="number" value="0"></label></div>
+<div id="cb"><label>የቀን ኪራይ<input id="d" type="number" value="2000"></label>
+<label>በወር የሚከራይበት ቀናት<input id="n" type="number" value="15"></label>
+<label>ወርሃዊ ወጪ (ኢንሹራንስ፣ ጥገና፣ ጎማ)<input id="run" type="number" value="0"></label></div></section>
+<section id="out"></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),v=i=>Math.max(0,+$(i).value||0);
+const f=x=>Math.round(x).toLocaleString('en-US')+' ብር';
+const R=0.07/12,fac=n=>(1-Math.pow(1+R,-n))/R;
+const row=(a,b)=>'<div class="r"><span>'+a+'</span><b>'+b+'</b></div>';
+const box=(c,t)=>'<div class="v '+c+'">'+t+'</div>';
+function calc(){
+const g=v('g'),s=v('sp'),mar=$('m').value=='m';
+$('sw').style.display=mar?'':'none';
+const base=!mar?g/2:s>g?g:(g+s)/2;
+const rule=!mar?'ነጠላ፦ የደመወዝ 50%':s>g?'የትዳር ጓደኛ ደመወዝ ይበልጣል፦ ሙሉ ደመወዝ':'የሁለቱ ደመወዝ አማካይ';
+const cap=Math.max(0,base-v('pl')-v('em'));
+$('cap').innerHTML='<h2>የብድር አቅም</h2>'+row('ደንብ',rule)+row('ወርሃዊ የመክፈል አቅም',f(cap))+row('ቤት (25 ዓመት)',f(cap*fac(300)))+row('መኪና (12 ዓመት)',f(cap*fac(144)))+row('መኪና (10 ዓመት)',f(cap*fac(120)));
+const n=+$('t').value,house=n==300,price=v('p');
+$('hb').style.display=house?'':'none';$('cb').style.display=house?'none':'';
+let o='<h2>ውጤት</h2>';
+if(!price){$('out').innerHTML=o+'<p>ዋጋ ያስገቡ።</p>';return}
+const pay=price/fac(n),left=cap-pay;
+o+=row('ወርሃዊ ክፍያ',f(pay))+row('ቀሪ ወርሃዊ አቅም',f(left));
+o+=left<0?box('d','ከአቅም በላይ ነው፤ በወር '+f(-left)+' ይጎድላል። ተጨማሪ ቅድሚያ ክፍያ፦ '+f(price-cap*fac(n))):box('g','በአቅም ውስጥ ነው።');
+if(house){
+const rent=v('rent'),c=rent/pay*100;
+o+=row('የኪራይ ሽፋን',Math.round(c)+'%');
+o+=!rent?box('y','የአካባቢውን ኪራይ ያስገቡ።'):c>=50?box('g','ያዋጣል፦ ኪራዩ ግማሽ ወይም በላይ ይሸፍናል።'):c>=30?box('y','ሊከብድ ይችላል፦ ኪራዩ ከግማሽ በታች ነው።'):box('d','አያዋጣም፦ አብዛኛው ክፍያ ከራስዎ ነው።');
+}else{
+const pr=x=>v('d')*x-v('run')-pay,days=v('n');
+o+=row('ወርሃዊ የኪራይ ገቢ',f(v('d')*days));
+[30,20,15,10].forEach(x=>o+=row('በ'+x+' ቀን ትርፍ/ኪሳራ',f(pr(x))));
+const be=v('d')?Math.ceil((pay+v('run'))/v('d')):99;
+o+=row('ኪሳራ ላለመሆን',be>30?'ከ30 ቀን በላይ':be+' ቀን');
+o+=be<=15&&pr(days)>=0?box('g','ያዋጣል፦ ግማሽ ወር ቢከራይ ይሸፍናል።'):pr(days)>=0?box('y','ሊከብድ ይችላል፦ ቀናቱ ከቀነሱ ኪሳራ አለ።'):box('d','አያዋጣም፦ በገቡት ቀናት ኪሳራ አለ።');
+}
+$('out').innerHTML=o}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
+calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
