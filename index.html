@@ -20,7 +20,7 @@ input,select{width:100%;padding:9px;font-size:16px;box-sizing:border-box}
 <header>የሠራተኞች የብድር አቅም ካልኩሌተር</header>
 <main>
 <section><h2>ገቢ</h2>
-<label>ጠቅላላ ደመወዝ<input id="g" type="number" value="43815"></label>
+<label>ጠቅላላ ደመወዝ<input id="g" type="number" value="0"></label>
 <label>የትዳር ሁኔታ<select id="m"><option value="s">ነጠላ</option><option value="m">ባለትዳር</option></select></label>
 <label id="sw">የትዳር ጓደኛ ደመወዝ<input id="sp" type="number" value="0"></label></section>
 <section><h2>አሁን የሚከፍሉት በወር</h2>
@@ -46,7 +46,7 @@ function calc(){
 const g=v('g'),s=v('sp'),mar=$('m').value=='m';
 $('sw').style.display=mar?'':'none';
 const base=!mar?g/2:s>g?g:(g+s)/2;
-const rule=!mar?'ነጠላ፦ የደመወዝ 50%':s>g?'የትዳር ጓደኛ ደመወዝ ይበልጣል፦ ሙሉ ደመወዝ':'የሁለቱ ደመወዝ አማካይ';
+const rule=!mar?'ያላገባ/ች፦ የደመወዝ 50%':s>g?'የትዳር ጓደኛ ደመወዝ ይበልጣል፦ ሙሉ ደመወዝ':'የሁለቱ ደመወዝ አማካይ';
 const cap=Math.max(0,base-v('pl')-v('em'));
 $('cap').innerHTML='<h2>የብድር አቅም</h2>'+row('ደንብ',rule)+row('ወርሃዊ የመክፈል አቅም',f(cap))+row('ቤት (25 ዓመት)',f(cap*fac(300)))+row('መኪና (12 ዓመት)',f(cap*fac(144)))+row('መኪና (10 ዓመት)',f(cap*fac(120)));
 const n=+$('t').value,house=n==300,price=v('p');
